@@ -14,7 +14,7 @@ function sceneState(row,fresh,now,previous,regional=null){
  if(snow)depth=cap(Math.max(.08,depth)+dt/1050);
  else if(observed)depth=cap(depth-dt/(rain?900:row[1]>37?3000:28800));
  if(!modeled||!observed)depth=0;
- return {date,season,now,observed,modeled,depth,cloud:modeled?regional.cloud/100:0,kind:rain?'rain':snow?'snow':'none',wind:observed?row[2]:0,gust:observed?row[4]:0,temperature:observed?row[1]:null,expires:observed?row[0]+180000:0,modelExpires:modeled?regional.at*1000+2700000:0}
+ return {date,season,now,observed,modeled,depth,cloud:modeled&&Number.isFinite(regional.cloud)?regional.cloud/100:0,kind:rain?'rain':snow?'snow':'none',wind:observed?row[2]:0,gust:observed?row[4]:0,temperature:observed?row[1]:null,expires:observed?row[0]+180000:0,modelExpires:modeled?regional.at*1000+2700000:0}
 }
 function landscape(){
  const scene=document.querySelector('.scene'),canvas=document.createElement('canvas'),c=canvas.getContext('2d');
@@ -232,4 +232,3 @@ function landscape(){
  }
 }
 const paintObservation=(()=>{try{return landscape()}catch{return ()=>{}}})();
-

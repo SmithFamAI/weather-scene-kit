@@ -1,4 +1,5 @@
 """Opt-in, loopback-only current data example. No secrets or remote browser inputs."""
+from outlook import forecast
 import argparse, time, json, math, urllib.request, urllib.parse, pathlib, http.server, os, threading
 def scalar(x,a,b):
  if type(x) not in (int,float) or not math.isfinite(x) or not a<=x<=b:raise ValueError()
@@ -33,15 +34,24 @@ def request(args):
 def run():
  parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8765);g=parser.add_mutually_exclusive_group()
  g.add_argument('--tempest');g.add_argument('--city',type=float,nargs=2);g.add_argument('--generic')
+ parser.add_argument('--forecast',type=float,nargs=2)
  parser.add_argument('--consent',action='store_true');args=parser.parse_args()
- if (args.city or args.generic or args.tempest) and not args.consent:parser.error('Review permissions, license and limits, then pass --consent.')
+ if (args.forecast or args.city or args.generic or args.tempest) and not args.consent:parser.error('Review permissions, license and limits, then pass --consent.')
+ predictions=[0,None]
  cache=[0,None];lock=threading.Lock()
  class Demo(http.server.BaseHTTPRequestHandler):
   def log_message(self,*a):pass
   def do_GET(self):
    if self.headers.get('Host')!='127.0.0.1:'+str(self.server.server_port):return self.send_error(403)
    path=self.path
-   if path=='/current':
+   if path=='/outlook':
+    with lock:
+     if predictions[0]<=time.monotonic():
+      try:predictions[1]=forecast(args.forecast,read)
+      except Exception:predictions[1]=None
+      predictions[0]=time.monotonic()+900
+     b=json.dumps(predictions[1],allow_nan=False).encode();mime='application/json'
+   elif path=='/current':
     with lock:
      if cache[0]<=time.monotonic():
       enabled=args.city or args.tempest or args.generic
@@ -49,13 +59,12 @@ def run():
       except Exception:cache[1]=None
       cache[0]=time.monotonic()+(900 if args.city else 30)
      b=json.dumps(cache[1],allow_nan=False).encode();mime='application/json'
-   elif path in ['/','/app.js','/scene.js','/fixtures.json','/day.json']:
+   elif path in ['/','/app.js','/dashboard.js','/edition.js','/dashboard.css','/scene.js','/fixtures.json','/day.json']:
     b=(pathlib.Path(__file__).parent/('index.html' if path=='/' else path[1:])).read_bytes()
-    mime='text/html' if path=='/' else 'application/json' if path.endswith('json') else 'text/javascript'
+    mime='text/css' if path.endswith('.css') else 'text/html' if path=='/' else 'application/json' if path.endswith('json') else 'text/javascript'
    else:return self.send_error(404)
    self.send_response(200);self.send_header('Content-Type',mime+'; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(b)));self.end_headers();self.wfile.write(b)
  server=http.server.ThreadingHTTPServer(('127.0.0.1',args.port),Demo)
  print('Open http://127.0.0.1:'+str(server.server_port)+'/',flush=True)
  server.serve_forever()
 if __name__=='__main__':run()
-

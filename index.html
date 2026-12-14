@@ -1,11 +1,14 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>Alpine Lake · Weather Scene Kit</title>
+<meta property="og:title" content="Alpine Lake · Weather Scene Kit">
+<meta property="og:description" content="A fictional lake and interactive weather demonstration.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c2130;color:#f8ecd4;font:17px/1.45 system-ui}main{max-width:1380px;margin:auto;padding:2vw}h1{font:normal clamp(34px,6vw,76px) Georgia;margin:.25em 0}header{position:relative;overflow:hidden;border-radius:20px;height:clamp(340px,47vw,620px)}
 .scene,.scene canvas,.scene svg{position:absolute;width:100%;height:100%;bottom:0;right:0;pointer-events:none}.scene{background:linear-gradient(var(--zenith,#254466),var(--edge,#f8ba74) 70%)}.scene canvas{z-index:2}#orb{position:absolute;left:62%;width:7%;aspect-ratio:1;background:#fff1be;border-radius:50%;box-shadow:0 0 44px #ffdd9277}
 aside{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:20px 0}label{display:flex;align-items:center;gap:10px}select,button{padding:12px;border-radius:16px;border:0;background:#cfede6;color:#0e2337;font:inherit}a{color:#96e0d2}small{letter-spacing:.14em}#status{margin:14px 0}@media(max-width:670px){main{padding:16px}.scene{width:159%}header{height:300px}}
 </style>
-<main><small>WEATHER SCENE KIT　 /　 V2</small><h1>Alpine Lake</h1>
+<link rel="stylesheet" href="dashboard.css">
+<main><small>WEATHER SCENE KIT　 /　 V2</small><aside><h1>Alpine Lake</h1><button type="button" id="units">Imperial · °F</button></aside>
 <header><div class="scene" aria-hidden="true"><div id="orb"></div><svg class="range" viewBox="0 0 1600 700" preserveAspectRatio="none">
 <path fill="#7799ac" d="M0 475L220 240L313 301L454 118L788 407L881 326L996 410L1244 212L1374 320L1506 198L1600 341V700H0Z"/>
 <path fill="#eef5ed" d="M352 247L454 118L584 231L503 200L497 227L450 181L413 234L401 216ZM1120 311L1244 212L1339 292L1274 267L1231 275L1235 249Z"/>
@@ -14,5 +17,17 @@ aside{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:sp
 <path fill="var(--lake)" style="--lake:#438789" d="M0 547H1600V700H0Z"/></svg></div></header>
 <aside><label>Replay <select id="replay"></select></label><label><input id="holiday" type="checkbox">Holiday pack · Dec 24–25</label></aside>
 <aside><button id="play">Play day</button><input style="flex:1;min-width:8em" aria-label="Day sequence frame" id="progress" type="range" min="0" max="383" value="0"></aside><p id="status" aria-live="polite"></p><p id="source"></p><p>Wildlife and snow cover are illustrative. No location lookup or station access is enabled by default.</p>
+<h2 id="headline">Forecast</h2><p id="updated"></p>
+<div id="weatherJump"><button id="weatherToggle" type="button" aria-label="Weather sections" aria-controls="weatherLinks" aria-expanded="false"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button><nav id="weatherLinks" aria-label="Weather sections"><a href="#hourly">24 hours</a><a href="#daily">7 days</a><a href="#experts">Local Weather Briefing</a><a href="#from-x"><span>Local Experts on X</span></a></nav></div>
+<section id="experts"><h2>Local weather briefing</h2><div id="briefContent"></div></section>
+<div id="compare" hidden><div class="striphead"><h3 id="hourly">Next 24 hours</h3><div class="modes" role="group" aria-label="Hourly measure"><button data-view>Temp</button><button data-view>Precip.</button><button data-view>Wind</button></div><div class="moves"><button data-step="-1" aria-label="Earlier hours">←</button><button data-step="1" aria-label="Later hours">→</button></div></div><ol id="hours" aria-label="Hourly forecast"></ol><p id="hourDetail" aria-live="polite"></p>
+<h3 id="daily">Seven days</h3><p class="daykey">Low to high · Max precipitation chance · Max wind and gusts</p><ol id="days"></ol></div>
+<details id="trend" hidden><summary>Explore forecast trends</summary><section id="forecast" hidden aria-label="Local forecast"><div class="bar"><h2>Forecast</h2><div class="group" aria-label="Time range" role="group"><button data-hours="3">3 hr</button><button data-hours="6">6 hr</button><button data-hours="24">24 hr</button></div></div>
+<div class="row"><select aria-label="Measurement" id="metric"><option>Temperature</option><option>Wind</option><option>Humidity</option></select><output for="seek" id="readout"></output></div>
+<div class="plot"><svg id="graph" viewBox="0 0 1000 150" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--action)" stop-opacity=".34"/><stop offset="1" stop-color="var(--action)" stop-opacity="0"/></linearGradient></defs>
+<path id="area" fill="none"/><path id="trace" stroke="var(--action)" stroke-width="3" vector-effect="non-scaling-stroke" fill="none" stroke-linejoin="round"/></svg><span id="dot"></span><input type="range" id="seek" aria-label="Explore forecast" min="0" step="1"></div>
+<div class="ticks" id="ticks"></div><footer><span id="extremes"></span><span class="muted">Drag or use the arrow keys to explore.</span></footer></section></details>
+<section id="from-x"><h2>From X</h2><div id="filters" role="group" aria-label="Filter by author"></div><div id="posts"></div></section>
+<p id="credit" hidden>Forecast adapted from <a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 <noscript>Static landscape. Enable JavaScript for weather and wildlife.</noscript></main>
-<script src="scene.js"></script><script src="app.js"></script></html>
+<script src="scene.js"></script><script src="edition.js"></script><script src="dashboard.js"></script><script src="app.js"></script></html>

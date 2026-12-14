@@ -1,4 +1,7 @@
 # Weather Scene Kit
+
+**[Build my local weather site — copy the full prompt and fictional example](BUILD_YOUR_WEATHER_SITE.md)**
+
 A small browser landscape driven by a weather source of your choice. Canvas 2D, an original faceted SVG skyline, and a pinned SunCalc subset. The demo uses a fictional lake and illustrative wildlife. No accounts, runtime CDN, tracking or package installation.
 
 ## First run
@@ -18,6 +21,16 @@ Start only one command below, then select Configured adapter. All live modes req
 * Generic HTTP. After checking provider terms, use an HTTPS endpoint under your control that supplies a single current object matching `example.json`, with a current integer Unix timestamp. Start with `python3 -B demo.py --generic https://example.org/current.json --consent` after replacing the example URL. No embedded credentials, bearer keys, local admin interfaces or untrusted URLs. This makes a request from your computer at most every 30 seconds when selected. The supplied timestamp 0 deliberately fails freshness.
 * Regional model. For noncommercial use within [Open-Meteo terms](https://open-meteo.com/en/terms), run `python3 -B demo.py --city 40 -105 --consent` using a public town centroid. The two rounded coordinates and request IP go to Open-Meteo. Retain attribution and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for adapted data. A 15-minute cache limits calls. The output is a modeled estimate, including interval precipitation. This adapter does not retrieve or present a future forecast as a current observation. Select a compatible licensed provider for other uses. Adjust zone and broad region in manifest.json to match the sky and rebuild.
 
+## Dashboard and optional forecast
+
+The dashboard works offline with illustrative conditions, an independent fictional forecast, a sample briefing and fictional post summaries. Changing Replay affects the scene and current reading only. The four links collapse on narrow screens after scrolling. Try the persisted units switch, the hourly measure buttons, daily disclosure, trend slider and author filters. Reduced motion follows the device preference.
+
+To replace the sample forecast, set the IANA zone and broad region in `manifest.json`, rebuild and run `python3 -B demo.py --forecast 40 -105 --consent` using your chosen public town centroid. Use Python with IANA timezone data. This option can accompany one current adapter, for example `--tempest /path/to/current.json`. Choose Configured adapter for current values. Without that choice the scene stays in replay. No station data is sent to the forecast service. The same noncommercial Open-Meteo service terms, coordinate disclosure and adapted-data attribution above apply. Forecast retrieval is cached separately for 15 minutes. Its update time is retrieval time. On failure the forecast is unavailable. Missing numbers stay unknown. The forecast requires 24 future hours and seven local dates.
+
+Edit `edition.js` as trusted source code only. Replace the entire sample object with your own authorized content. Set sample to false, issued and expires to ISO timestamps with offsets, today to a sentence, week to up to three strings and posts to an array. Each post needs author, published (ISO), your own summary and link (https://x.com/HANDLE/status/NUMERIC_ID). The briefing must be issued today in the configured zone and unexpired. Posts are filtered independently to the previous seven days. Reload after edits. For no content set `const edition = {};`. There is no API key, paid ingestion, widget, write route or scheduler. If adding a provider, check publication rights, restrict authors, enforce spending and request caps outside the browser and keep secrets server-side.
+
+The kit includes starter social title and description tags. The [build prompt](BUILD_YOUR_WEATHER_SITE.md) explains how to create optional site-specific icons, a poster, a video and deployment metadata. Supply only approved public URLs. The demo server serves an explicit file allowlist.
+
 ## Extend
 Implement a server-side adapter returning normalize(d,'station',now) or normalize(d,'model',now), never forwarding the input object. Keep validation and errors local. For modeled input add code (WMO integer) and cloud (percentage). Test negative ages, missing fields, unexpected extra keys and unavailable responses. Enable only trusted hosts. If a provider needs credentials, implement secret handling on a separate trusted server. Do not put secrets in URLs or frontend files.
 
@@ -26,7 +39,7 @@ The version 2 boundary contains source and a numeric row [epoch milliseconds, °
 The manifest lists layers in painter order, habitat anchors, material day/night pairs, seasonal variants, assets and credits. The bank and ridge functions define footholds and occlusion. Add original shapes in kit.js, define habitat and layer before registration and rebuild. The optional holiday.js plug-in is loaded separately at build time and is activated only for listed month/day values in the configured timezone. For another pack, register its key and dates, update build.py’s allowed keys, and expose its optional control in app.js. No network calls in effect callbacks.
 
 ## Verification
-Run `python3 -B test.py`. Node 20+ is optional for `node unit.cjs`. Use that command in the default disabled configuration. Check keyboard selection, narrow view, reduced motion, no station and stale data before adapting. The included scene.js is generated by build.py. 
+Run `python3 -B test.py`. Node 20+ is optional for `node unit.cjs`. Use that command in the default disabled configuration. Check keyboard selection, narrow view, reduced motion, no station and stale data before adapting. The included scene.js is generated by build.py.
 
 
 ## Reuse

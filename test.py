@@ -22,3 +22,19 @@ assert max(item[2] for item in day)==57
 assert any(item[4]=='snow' and item[2]<32 for item in day)
 assert day[-1][4]=='none' and day[-1][5]>.9
 print('Snow and sunrise timeline regression passed')
+
+from outlook import forecast, HOUR, DAY
+assert forecast(None, None) == {'source':'sample'}
+def fixture(url):
+ assert 'forecast_days=8' in url
+ result={'extra':'DO NOT FORWARD'}
+ for k,fields in [('hourly',HOUR),('daily',DAY)]:
+  result[k]={'time':[1700000000],fields[0]:[0]}
+  snow=next(x for x in fields if x.startswith('snowfall'))
+  result[k][snow]=[2.54]
+  result[k+'_units']={snow:'cm'}
+ return result
+data=forecast((40,-105),fixture)
+assert data['hours'][0][1:3]==[0,None] and data['hours'][0][9]==data['days'][0][7]==1
+assert 'DO NOT FORWARD' not in str(data)
+print('Offline sample, projection, missing values and snow units passed')

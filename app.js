@@ -32,7 +32,7 @@ function refresh(){
  const orb=id('orb');orb.style.top=light.y+'%';orb.style.left=light.x+'%';orb.style.opacity=Math.max(light.sun,light.moon);
  const input=source==='Modeled'&&row?[now,...row.slice(1)]:row;
  paintObservation(input,fresh,model,clock,cover,source,pick.value==='day'?Number(id('progress').value)/24:undefined);
- id('status').textContent=source+' · '+light.phase+' · '+(fresh?row[1]+' °F · '+row[2]+' mph':'No fresh data');
+ id('status').textContent=source+' · '+light.phase+' · '+(fresh?window.readingText(row):'No fresh data');
  id('source').textContent=fixture?'Fixture replay · no live data':source==='Modeled'?'Regional estimate · ':'Current local adapter';
  if(source==='Modeled'){let a=document.createElement('a');a.href='https://open-meteo.com/';a.rel='noreferrer';a.textContent='Weather by Open-Meteo · CC BY 4.0 · adapted';id('source').append(a)}
 }
@@ -57,4 +57,3 @@ async function start(){
  pick.onchange();setInterval(()=>{if(!document.hidden)refresh()},1000);setInterval(()=>{if(!document.hidden&&pick.value==='adapter')obtain()},30000)
 }
 start();
-
