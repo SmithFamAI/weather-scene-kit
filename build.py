@@ -2,6 +2,12 @@ import json, pathlib, re
 p=pathlib.Path(__file__).resolve().parent
 def read(n):return (p/n).read_text()
 m=json.loads(read('manifest.json'))
+calendar=m.get('seasonCalendar','northern')
+if calendar not in ('northern','southern') and not (
+ isinstance(calendar,list) and len(calendar)==12
+ and all(v in ('winter','spring','summer','fall') for v in calendar)
+):
+ raise ValueError('seasonCalendar must be northern, southern or twelve monthly palette names')
 assert m['schema']==2 and len(m['assets'])==len(set(a[0] for a in m['assets']))
 for name,path,layer in m['assets']:
  assert path in m['habitats'] and layer in m['layers']

@@ -3,9 +3,18 @@ const plugins=new Map();
 function registerEffect(key,dates,paint){plugins.set(key,{dates,paint})}
 __PACKS__
 const mt=new Intl.DateTimeFormat('en-US',{timeZone:SCENE.zone,month:'2-digit',day:'2-digit'});
+// Month numbers come from the site timezone, including during replay.
+const calendar=SCENE.seasonCalendar===undefined?'northern':SCENE.seasonCalendar;
+const palettes=['winter','spring','summer','fall'];
+const custom=Array.isArray(calendar);
+if(custom ? calendar.length!==12 || !calendar.every(v=>palettes.includes(v))
+          : calendar!=='northern' && calendar!=='southern')throw new Error('Invalid seasonCalendar');
+const localCycle=month=>calendar==='southern'?(month+5)%12+1:month;
+const appearance=month=>custom?calendar[month-1]:palettes[Math.floor(localCycle(month)%12/3)];
+const bearSeason=month=>custom?appearance(month)==='summer':[6,7,8,9].includes(localCycle(month));
 const cap=x=>Math.max(0,Math.min(1,x));
 function sceneState(row,fresh,now,previous,regional=null){
- const date=mt.format(now),month=Number(date.slice(0,2)),season=['winter','spring','summer','fall'][Math.floor(month%12/3)];
+ const date=mt.format(now),month=Number(date.slice(0,2)),season=appearance(month);
  const observed=!!(fresh&&row&&now-row[0]>=-15000&&now-row[0]<=180000);
  const modeled=!!(regional&&now>=regional.at*1000-90000&&now-regional.at*1000<=2700000);
  const rain=observed&&row[5]>0, snow=observed&&!rain&&modeled&&row[6]===true&&row[1]<=35;
@@ -165,7 +174,7 @@ function landscape(){
  const pathY=bank(1250)+12;
  at(1250,pathY,1,()=>shape('M-47 0Q-4 30-125 49T-80 122L14 116Q-136 81-65 61T-20 0Z',mix(mix('#554654','#b98955',day),ice,depth)));
  if(!storm){
- const bear=warm&&[6,7,8,9].includes(Number(state.date.slice(0,2)))&&phase(331,130)<.072;
+ const bear=warm&&bearSeason(Number(state.date.slice(0,2)))&&phase(331,130)<.072;
  const ungulate=dusk?(season==='fall'||winter?'elk':'deer'):'deer';
  if(bear||(!night&&(dusk||!winter))){
  const [start,end,duration]=bear?H.woods:H.meadow;

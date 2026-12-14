@@ -31,6 +31,20 @@ Edit `edition.js` as trusted source code only. Replace the entire sample object 
 
 The kit includes starter social title and description tags. The [build prompt](BUILD_YOUR_WEATHER_SITE.md) explains how to create optional site-specific icons, a poster, a video and deployment metadata. Supply only approved public URLs. The demo server serves an explicit file allowlist.
 
+## Choose the local season
+
+Set `seasonCalendar` in `manifest.json` and run `python3 -B build.py`. The scene reads the month in the site's IANA `zone`, including during replay. Set the calendar explicitly for your region. Changing coordinates or the viewer's timezone does not select a preset.
+
+- `"northern"` is the default even if omitted. Winter starts in December, spring in March, summer in June and fall in September.
+- `"southern"` shifts the cycle six months. For Melbourne, use `"zone": "Australia/Melbourne"` and `"seasonCalendar": "southern"`. See the [Australian Bureau of Meteorology's guide](https://www.bom.gov.au/news-and-media/solstices-equinoxes-and-the-seasons).
+- For a wet/dry climate, supply exactly twelve palette names in January–December order. This illustrative wet summer and dry middle of the year uses lush spring green, deeper summer green and golden fall grass. Adapt the months and colors to the place.
+
+```
+"seasonCalendar": ["summer","summer","spring","spring","fall","fall","fall","fall","fall","spring","spring","summer"]
+```
+
+Use only `winter`, `spring`, `summer` and `fall`. The existing `seasons` palette sets grass colors. Winter also suppresses warm-weather wildlife, and fall and winter favor elk at dusk. The bear window is June–September in the north, December–March in the south and months labeled summer for custom calendars. Other wildlife checks still apply. These are illustrative choices. Observations, unit preferences, rain, snowfall and snow cover remain independent. Check local species before adapting the artwork.
+
 ## Extend
 Implement a server-side adapter returning normalize(d,'station',now) or normalize(d,'model',now), never forwarding the input object. Keep validation and errors local. For modeled input add code (WMO integer) and cloud (percentage). Test negative ages, missing fields, unexpected extra keys and unavailable responses. Enable only trusted hosts. If a provider needs credentials, implement secret handling on a separate trusted server. Do not put secrets in URLs or frontend files.
 
