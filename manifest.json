@@ -1,0 +1,120 @@
+{
+  "schema": 2,
+  "version": "2.0.0",
+  "zone": "America/Denver",
+  "layers": [
+    "range",
+    "forest",
+    "water",
+    "shore",
+    "path",
+    "cabin",
+    "canopy",
+    "foreground",
+    "precipitation"
+  ],
+  "habitats": {
+    "meadow": [
+      824,
+      1140,
+      23
+    ],
+    "shore": [
+      645,
+      868,
+      18
+    ],
+    "woods": [
+      1285,
+      1580,
+      25
+    ],
+    "perch": [
+      811,
+      536
+    ]
+  },
+  "materials": {
+    "pine": [
+      "#245663",
+      "#132d45"
+    ],
+    "shadow": [
+      "#153949",
+      "#08182b"
+    ],
+    "water": [
+      "#6eb7bb",
+      "#283f62"
+    ],
+    "ice": [
+      "#ecf6ff",
+      "#96aaca"
+    ],
+    "timber": [
+      "#b85834",
+      "#6e3941"
+    ],
+    "roof": [
+      "#ce5939",
+      "#60374a"
+    ]
+  },
+  "seasons": {
+    "winter": "#869780",
+    "spring": "#89b479",
+    "summer": "#7fa064",
+    "fall": "#c39b56"
+  },
+  "assets": [
+    [
+      "deer",
+      "meadow",
+      "path"
+    ],
+    [
+      "elk",
+      "meadow",
+      "path"
+    ],
+    [
+      "bear",
+      "woods",
+      "path"
+    ],
+    [
+      "duck",
+      "shore",
+      "water"
+    ],
+    [
+      "trout",
+      "shore",
+      "water"
+    ],
+    [
+      "owl",
+      "perch",
+      "canopy"
+    ],
+    [
+      "squirrel",
+      "woods",
+      "foreground"
+    ],
+    [
+      "birds",
+      "meadow",
+      "range"
+    ]
+  ],
+  "effects": [],
+  "sources": [
+    "Original authored geometry and motion",
+    "SunCalc 1.9.0 \u00b7 BSD-2-Clause \u00b7 inline notice"
+  ],
+  "region": [
+    40,
+    -105
+  ]
+}
