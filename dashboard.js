@@ -220,6 +220,11 @@ function openMenu(on,focus=false){
 }
 function sync(){
  const r=bar.getBoundingClientRect(),next=mobile.matches&&r.bottom<=36;
+ const rail=!mobile.matches&&r.bottom<=0;
+ if(rail!==bar.classList.contains('rail')){
+  if(rail)bar.style.setProperty('--jump-height',r.height+'px');
+  bar.classList.toggle('rail',rail);
+ }
  if(next!==compact){
   const active=document.activeElement;
   if(next)bar.style.setProperty('--jump-height',r.height+'px');
@@ -235,8 +240,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&toggle.getAttribute
 for(const e of ['pointerdown','focusin'])document.addEventListener(e,event=>{if(!bar.contains(event.target))openMenu(false)});
 window.addEventListener('scroll',sync,{passive:true});
 function layout(){
+ bar.classList.remove('rail');
  if(compact){bar.classList.remove('compact');bar.style.setProperty('--jump-height',bar.getBoundingClientRect().height+'px');bar.classList.add('compact')}
- document.documentElement.style.setProperty('--jump-space',(bar.offsetHeight+12)+'px');
+ document.documentElement.style.setProperty('--jump-space',(mobile.matches?bar.offsetHeight+12:14)+'px');
  sync();
 }
 window.addEventListener('resize',layout);
