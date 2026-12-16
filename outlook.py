@@ -15,7 +15,7 @@ def forecast(point, read):
     tz = ZoneInfo(zone)
     query = dict(latitude=round(lat, 2), longitude=round(lon, 2), timezone=zone,
                  temperature_unit='fahrenheit', wind_speed_unit='mph', precipitation_unit='inch',
-                 hourly=','.join(HOUR), daily=','.join(DAY), timeformat='unixtime', forecast_days=8)
+                 hourly=','.join(HOUR), daily=','.join(DAY), timeformat='unixtime', forecast_days=11)
     data = read('https://api.open-meteo.com/v1/forecast?' + urllib.parse.urlencode(query))
 
     def rows(key, fields):

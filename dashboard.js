@@ -44,7 +44,9 @@ function drawHours(){
  document.querySelectorAll('[data-view]').forEach((b,i)=>b.setAttribute('aria-pressed',String(view===i)))
 }
 function dayCard(r,i){
- const [t,a,b,c,d,e,f,g,h,j,code]=r,dt=Date.parse(t+'T12:00:00Z'),title=i?new Date(dt).toLocaleDateString("en-US",{weekday:"short",timeZone:"UTC"}):'Today';
+ const [t,a,b,c,d,e,f,g,h,j,code]=r,dt=Date.parse(t+'T12:00:00Z'),label=i?new Date(dt).toLocaleDateString("en-US",{weekday:"short",timeZone:"UTC"}):'Today';
+ const title=label+'<time datetime="'+t+'">'+new Date(dt).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})+'</time>';
+ if(!r.slice(1).some(known))return '<li class="absent">'+title+' Forecast unavailable</li>';
  const pct=x=>100*(x-minT)/(maxT-minT||1),bar=known(a)&&known(b)?'<i style="left:'+pct(b)+'%;width:'+Math.max(1,pct(a)-pct(b))+'%"></i>':'';
  const wet=g>0?(e>0||f>0?'Mix ':'Snow ')+wetText(g,true):d===0&&g===0?wetText(d):(e>0||f>0?'Rain ':'Liquid ')+wetText(d);
  return '<li><details><summary><span class="dayname">'+title+'</span>'+glyph(code,false,h)+'<span class="temps"><span aria-label="Low '+fullTemp(b)+'">'+tempText(b)+'</span><span class="track">'+bar+'</span><b aria-label="High '+fullTemp(a)+'">'+tempText(a)+'</b></span><span class="wet">'+num(c,'%')+' precip. · '+wet+'</span><span class="breeze">Max '+windText(h)+'<span>Gust '+windText(j)+'</span></span><span class="chev" aria-hidden="true">⌄</span></summary><p>'+new Date(dt).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})+' · '+desc(code)+' · Low '+fullTemp(b)+' · High '+fullTemp(a)+' · '+water(d,e,f,g)+' · Max sustained wind '+windText(h)+' · Peak gust '+windText(j)+'</p></details></li>'
@@ -58,8 +60,11 @@ let lastView='';
 function renderForecast(m,now){
  const key=m?.updated+'-'+Math.floor(now/3600000);
  if(lastView===key)return;lastView=key;
- const today=dayKey.format(now),future=m?.hours?.filter(r=>r[0]*1000>now).slice(0,24)||[],week=m?.days?.filter(r=>r[0]>=today).slice(0,7)||[];
- const ok=future.length===24&&week.length===7&&week[0][0]===today;
+ const today=dayKey.format(now),future=m?.hours?.filter(r=>r[0]*1000>now).slice(0,24)||[],week=Array.from({length:10},(_,i)=>{
+  const day=new Date(Date.parse(today+'T12:00:00Z')+i*86400000).toISOString().slice(0,10);
+  return m?.days?.find(r=>r[0]===day)||[day]
+ });
+ const ok=future.length===24&&Array.isArray(m?.days);
  $('trend').hidden=!ok;$('compare').hidden=!ok;$('forecast').hidden=!ok;
  if(!ok){$('headline').textContent='Forecast unavailable';$('updated').textContent='Waiting for fresh regional data';return}
  const first=week[0];
@@ -140,9 +145,9 @@ function demoForecast(now){
   return [t,48+13*Math.cos((h-14)*Math.PI/12),5+i%9,wet?85:50,210,wet?65:5,wet ? .06:0,0,wet ? .06:0,0,wet?80:h<10?0:2,13+i%9]
  });
  const start=Date.parse(dayKey.format(now)+'T12:00:00Z');
- const days=[80,2,80,61,71,3,1].map((code,i)=>{
+ const days=[80,2,80,61,71,3,1,0,2,3].map((code,i)=>{
   const wet=code>50;
-  return [new Date(start+i*86400000).toISOString().slice(0,10),[61,64,54,48,36,51,57][i],35-i,wet?70:10,wet ? .12:0,code===61 ? .12:0,code===80 ? .12:0,code===71?1:0,10+i,20+i,code]
+  return [new Date(start+i*86400000).toISOString().slice(0,10),[61,64,54,48,36,51,57,58,56,55][i],35-i,wet?70:10,wet ? .12:0,code===61 ? .12:0,code===80 ? .12:0,code===71?1:0,10+i,20+i,code]
  });
  return {source:'sample',updated:now/1000,hours,days}
 }

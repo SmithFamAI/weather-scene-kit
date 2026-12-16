@@ -26,7 +26,7 @@ print('Snow and sunrise timeline regression passed')
 from outlook import forecast, HOUR, DAY
 assert forecast(None, None) == {'source':'sample'}
 def fixture(url):
- assert 'forecast_days=8' in url
+ assert 'forecast_days=11' in url
  result={'extra':'DO NOT FORWARD'}
  for k,fields in [('hourly',HOUR),('daily',DAY)]:
   result[k]={'time':[1700000000],fields[0]:[0]}

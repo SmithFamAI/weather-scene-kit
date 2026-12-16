@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six skies | Weather Scene Kit</title>
+<style>
+body{margin:0;background:#102638;color:#fff9e8;font:17px/1.5 system-ui}
+main{max-width:1250px;margin:auto;padding:3vw}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+h1{font:clamp(30px,5vw,64px) Georgia;margin:16px 0}
+select{font:inherit;padding:9px;background:#dff5ef;color:#13354b;min-height:45px;border:0;border-radius:18px}
+:focus-visible{outline:3px solid orange;outline-offset:4px}
+#scene{position:relative;overflow:hidden;height:clamp(290px,37vw,495px);border-radius:20px;background:linear-gradient(var(--sky),var(--edge) 74%)}
+#art{position:absolute;inset:0}
+#orb{position:absolute;width:7%;aspect-ratio:1;border-radius:100%;background:#fff5d3;box-shadow:0 0 40px #fff6d1}
+@media(max-width:650px){#art{left:-60%}}
+a{color:#cceadf}
+</style>
+<main><header><h1>Six skies</h1>
+<label>City <select id="place"></select></label>
+<label>Weather <select id="weather"><option value="0">Clear</option><option value="63">Rain</option><option value="73">Snow</option><option value="45">Fog</option></select></label></header>
+<p>Fictional locations · Simulated weather · Local solar time</p>
+<div id="scene"><div id="art" aria-hidden="true"><div id="orb"></div></div></div>
+<p id="summary" role="status"></p>
+<noscript>Enable JavaScript for the illustrated location picker.</noscript>
+</main>
+<script src="../solar.js"></script><script src="city-scene.js"></script>
+<script>
+const places={
+ reservoir:['Juniper Lake','America/Denver',41,-105,'imperial'],
+ bay:['Vermilion Bay','America/Los_Angeles',38,-122,'imperial'],
+ prairie:['Prairie Bend','America/Chicago',33,-97,'imperial'],
+ river:['Eastport','America/New_York',41,-74,'imperial'],
+ clock:['Bellwater','Europe/London',52,0,'mixed'],
+ canal:['Tulip Quay','Europe/Amsterdam',52,5,'metric']};
+const el=k=>document.getElementById(k),picker=el('place'),weather=el('weather'),art=el('art');
+const key=Object.hasOwn(places,location.hash.slice(1))?location.hash.slice(1):'reservoir';
+for(const [id,[name]] of Object.entries(places))picker.add(new Option(name,id));
+picker.value=key;
+picker.onchange=()=>{location.hash=picker.value};
+window.addEventListener('hashchange',()=>location.reload());
+const [city,zone,lat,lon,units]=places[key],SCENE={region:[lat,lon]};
+const clock=new Intl.DateTimeFormat('en-US',{timeZone:zone,hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+const paint=cityScene(art,key);
+function show(){
+ const now=Date.now(),l=solarLight(now),code=Number(weather.value);
+ const colors=['sky','edge','front','mid','far','glint','wood','roof','roofShade','snow','lake','trail','star'];
+ const values=l.alt<0?['#0c1e39','#675480','#101831','#334662','#4c5f7c','#f0c997','#243754','#9b4c41','#604039','#b9cde2','#355273','#835955','1']:['#72b7df','#ffedc1','#12394a','#6194ac','#93bbc6','#ffefbf','#23515c','#bf513b','#893421','#fff9ee','#73adc6','#c99252','0'];
+ colors.forEach((k,i)=>art.parentElement.style.setProperty('--'+k,values[i]));
+ art.dataset.alt=l.alt;
+ Object.assign(el('orb').style,{left:(l.alt<0?l.mx:l.x)+'%',top:(l.alt<0?l.my:l.y)+'%',opacity:code?0.25:Math.max(l.sun,l.moon)});
+ const f=code===73?28:60;
+ el('summary').textContent=[city,clock.format(now),l.phase,weather.selectedOptions[0].text,units==='imperial'?f+'°F':Math.round((f-32)*5/9)+'°C',units==='metric'?'19 km/h':'12 mph'].join(' · ');
+ paint({at:now/1000,code,cloud:code?80:10,conditions:{wind_speed_10m:12}});
+}
+weather.onchange=show;show();setInterval(show,60000);
+</script></html>
