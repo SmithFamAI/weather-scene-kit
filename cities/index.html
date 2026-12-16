@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ten skies | Weather Scene Kit</title>
+<title>Twelve skies | Weather Scene Kit</title>
 <style>
 body{margin:0;background:#102638;color:#fff9e8;font:17px/1.5 system-ui}
 main{max-width:1250px;margin:auto;padding:3vw}
@@ -14,7 +14,7 @@ select{font:inherit;padding:9px;background:#dff5ef;color:#13354b;min-height:45px
 @media(max-width:650px){#art{left:-60%}}
 a{color:#cceadf}
 </style>
-<main><header><h1>Ten skies</h1>
+<main><header><h1>Twelve skies</h1>
 <label>City <select id="place"></select></label>
 <label>Weather <select id="weather"><option value="0">Clear</option><option value="63">Rain</option><option value="73">Snow</option><option value="45">Fog</option></select></label></header>
 <p>Fictional locations · Simulated weather · Local solar time</p>
@@ -25,6 +25,8 @@ a{color:#cceadf}
 <script src="../solar.js"></script><script src="city-scene.js"></script>
 <script>
 const places={
+ forks:['Rivermeet','America/Winnipeg',50,-97,'metric'],
+ harbor:['Glassport','America/Toronto',44,-79,'metric'],
  desert:['Sun Mesa','America/Los_Angeles',34,-116,'imperial'],
  oaks:['Oakfield','America/New_York',29,-82,'imperial'],
  jumps:['Palm Meadow','America/New_York',27,-80,'imperial'],
@@ -37,7 +39,7 @@ const places={
  canal:['Tulip Quay','Europe/Amsterdam',52,5,'metric']};
 const el=k=>document.getElementById(k),picker=el('place'),weather=el('weather'),art=el('art');
 const key=Object.hasOwn(places,location.hash.slice(1))?location.hash.slice(1):'reservoir';
-for(const [label,ids] of [['Cities',['reservoir','bay','prairie','river','clock','canal']],['Equestrian venues',['desert','oaks','jumps','ridge']]]){
+for(const [label,ids] of [['Cities',['reservoir','bay','prairie','river','clock','canal','forks','harbor']],['Equestrian venues',['desert','oaks','jumps','ridge']]]){
  const group=document.createElement('optgroup');group.label=label;
  for(const id of ids)group.append(new Option(places[id][0],id));
  picker.append(group)

@@ -1,6 +1,6 @@
 # Weather Scene Kit
 
-Try [Ten skies](cities/README.md), the optional offline city picker with six city scenes and four equestrian landscapes.
+Try [Twelve skies](cities/README.md), the optional offline city picker with eight city scenes and four equestrian landscapes.
 
 **[Build my local weather site — copy the full prompt and fictional example](BUILD_YOUR_WEATHER_SITE.md)**
 
