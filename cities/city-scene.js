@@ -26,7 +26,57 @@ function cityScene(scene,id){
  const tower=(x,h,w,spike=0)=>{let y=372-h;R(x,y,w,h,wood);R(x+5,y+6,w*.32,h-6,mid);if(spike){R(x+w*.21,y-18,w*.58,20,wood);R(x+w*.38,y-30,w*.24,20,ink);R(x+w*.5,y-30-spike,3,spike,ink)}
  for(let i=10;i<h-6;i+=12)for(let j=6;j<w-5;j+=10)if((j+i)%7<3)R(x+j,y+i,4,4,night?gold:far)};
  const birds=(x,y)=>{for(let i=-3;i<=3;i++){c.save();c.translate(x+i*34,y+Math.abs(i)*12);let h=9*sin(3*t+i*.7);L('M-17 '+h+' Q-5 -4 0 3 Q6 -4 17 '+h,ink,3);c.restore()}};
- if(id==='reservoir'||id==='bay'){
+ if(['desert','oaks','jumps','ridge'].includes(id)){
+ const desert=id==='desert',oak=id==='oaks',ridge=id==='ridge',grass=ridge||id==='jumps',breeze=Math.sin(t*1.8)*Math.min(14,wind*.4+1);
+ const chalk=night?'#a6b3c8':'#fff5da',sand=night?'#615363':desert?'#e0a66e':'#d7b890',leaf=night?'#203748':'#35665a',turf=night?'#293e42':'#84a469';
+ if(desert){
+ P('M0 320L164 198 395 318 561 254 648 286 830 165 899 208 990 124 1138 229 1212 202 1400 295V380H0Z',night?far:'#b27360');
+ P('M990 124L970 214 1068 298 933 221 899 208ZM830 165L793 245 716 263Z',night?mid:'#e4a471');
+ P('M0 258L270 370 653 319 747 279 978 346 1204 252 1400 338V404H0Z',night?wood:'#96554e')
+ }else if(ridge){
+ for(let j=0;j<4;j++){let d='M0 395';for(let x=0;x<=1420;x+=12)d+='L'+x+' '+(217+40*j+38*sin(x*.011+j*2)+13*sin(x*.024+j)+3*sin(x*.16));P(d+'V400H0Z',[far,mid,wood,leaf][j])}
+ }else{
+ for(let i=0;i<90;i++)O(i*16,339+18*sin(i*.4),34+i%7,mid)
+ }
+ R(0,352,W,168,grass?turf:sand);
+ const barn=(x,y,k)=>{c.save();c.translate(x,y);c.scale(k,k);R(-150,-80,300,80,chalk);P('M-176 -80L-140 -134H140L176 -80Z',wood);
+ for(let i=-125;i<=125;i+=50){R(i-15,-58,30,58,ink);R(i-11,-51,22,20,night?gold:mid);L('M'+(i-12)+' -27l24 24m0 -24l-24 24',chalk,2)}
+ R(-42,-91,84,91,chalk);P('M-60 -85L0 -136 60 -85Z',red);R(-23,-64,46,64,wood);R(-13,-163,26,34,chalk);R(-7,-155,14,18,ink);P('M-21 -162L0 -192 21 -162Z',ink);c.restore()};
+ if(oak){barn(940,354,1.17);barn(1280,355,.81)}
+ if(ridge){barn(820,350,.63);barn(1028,349,.46)}
+ if(desert||id==='jumps'){
+ for(let i=0;i<4;i++){let x=640+156*i;R(x,308,140,43,wood);P('M'+(x-10)+' 311l80 -49 80 49Z',chalk);for(let j=0;j<5;j++)R(x+j*31,311,5,40,chalk)}
+ for(const [x,h] of (desert?[[605,142],[716,204],[1218,211],[1296,158]]:[[640,192],[825,133],[939,174],[1120,136],[1305,232]])){
+ let y=362-h;L('M'+x+' 362q-17 -74 0 -'+h,ink,11);
+ c.save();c.translate(x,y);c.rotate(breeze*.006);
+ for(let j=0;j<9;j++){const a=j*2.4;c.save();c.rotate(a);c.scale(.74+j%3*.14,.76);P('M0 0Q52 -42 93 4Q66 -7 55 -1L58 -8 47 1 48 -5 37 3 36 -4 25 2Z',j%2?leaf:wood);c.restore()}c.restore()
+ }}
+ if(oak||ridge)for(const x of oak?[610,698,1182,1364]:[560,1210,1341]){
+ let y=oak?221:262;
+ L('M'+x+' 369q-20 -90 0 -'+(365-y),ink,19);
+ for(let j=-2;j<=2;j++){
+ let cx=x+j*44,cy=y+6*j*j;L('M'+(x-9)+' 321Q'+(x+12)+' 288 '+cx+' '+cy,ink,9);
+ O(cx,cy,52,wood);O(cx-5,cy-20,44,leaf);
+ if(oak)for(let k=0;k<5;k++)L('M'+(cx-26+k*13)+' '+(cy+29)+'l'+breeze+' '+(22+13*sin(k+j)),mid,3)
+ }}
+ for(let x=0;x<W;x+=59)R(x,331,6,45,chalk);for(let y of [337,352])R(0,y,W,5,chalk);
+ if(id==='jumps'||ridge)for(const x of (ridge?[1240]:[719,903,1229])){
+ const f=x===903?wood:red;for(const side of [x-53,x+53]){R(side-7,302,14,104,chalk);O(side,301,8,f);for(let j=-2;j<3;j++)O(side+j*7,397-6*sin(j),9,leaf)}
+ for(let y of [328,351,374]){R(x-50,y,100,8,chalk);for(let j=-42;j<45;j+=31)R(x+j,y,17,8,f)}
+ }
+ if(!storm&&wind<37){
+ const a=motion.matches?0:t*1.47,x=1000+41*sin(a*.39),y=459;
+ c.save();c.translate(x,y);c.scale(.98,.98);c.fillStyle='#17243844';c.beginPath();c.ellipse(0,0,73,5,0,0,7);c.fill();
+ const stride=motion.matches?0:Math.cos(a*.39);
+ for(let j=0;j<4;j++){
+ const rear=j<2,u=(rear?-34:30)+(j%2?5:-5),beat=a*2+j*Math.PI+(rear?0:1.5),v=u+stride*13*sin(beat),z=-Math.max(0,Math.cos(beat))*Math.abs(stride)*7;
+ L('M'+u+' -51L'+(u+(rear?-9:3)+4*stride*sin(beat))+' -25L'+v+' '+z,j%2?ink:wood,6);R(v-3,z-3,10,4,ink)}
+ P('M-34 -75C-64 -69 -50 -34 -67 -19Q-40 -22 -35 -60Z',ink);
+ c.save();c.rotate(sin(a*2)*.015);P('M-42 -44C-58 -82 -23 -77 -9 -71Q27 -65 44 -98Q56 -112 72 -98L86 -74Q81 -65 74 -71L61 -81Q46 -78 45 -53C38 -29 10 -47 -18 -49Q-35 -32 -42 -44Z',ink);
+ P('M54 -98L57 -114 64 -101 71 -114 72 -94Z',ink);O(69,-92,1.8,chalk);L('M-26 -71Q-6 -62 19 -69L15 -55H-22Z',red,4);c.restore();c.restore()
+ }
+ R(0,479,W,9,chalk);for(let x=0;x<W;x+=165)R(x,465,13,55,chalk)
+ }else if(id==='reservoir'||id==='bay'){
  P('M0 290L210 241 415 315 613 235 750 302 927 188 1000 236 1084 155 1288 302 1400 246V390H0Z',far);
  if(id==='reservoir')P('M820 258L927 188 1000 236 1084 155 1231 260 1087 201 1117 243 1061 206 1012 264 923 213Z',snow);
  P('M0 343Q380 242 800 339T1400 302V380H0Z',mid);lake();
